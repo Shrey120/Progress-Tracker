@@ -1900,6 +1900,21 @@
       "stars": 1
      },
      {
+      "id": "agents-in-production",
+      "title": "Agents in production: failures, memory & token budgets",
+      "stars": 2
+     },
+     {
+      "id": "ai-system-design-agent-token-budget",
+      "title": "AI system design: an agent under a token budget",
+      "stars": 2
+     },
+     {
+      "id": "coding-agents-ai-allowed-rounds",
+      "title": "Working with coding agents & AI-allowed rounds",
+      "stars": 2
+     },
+     {
       "id": "ai-assisted-coding-workflow-reviewing-ai-output",
       "title": "AI-assisted coding workflow & reviewing AI output",
       "stars": 1
