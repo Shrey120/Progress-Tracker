@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
 <script>try { const t = localStorage.getItem('prep-notebook.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="tracker.css">
+<link rel="stylesheet" href="tracker.css?v=20261211b">
 </head>
 <body>
 <div id="root"></div>
@@ -308,6 +308,8 @@ const untouched = i => i.status === 'backlog' && !i.note && !(i.media && i.media
 const BUDGET_DEFAULT = { dsa: 80, prep: 40 };
 const EST_DEFAULT = { dsa: { Easy: 20, Medium: 45, Hard: 75 }, prep: { Easy: 20, Medium: 35, Hard: 50 } };
 const itemMinutes = (i, track) => i.est || (EST_DEFAULT[track] || EST_DEFAULT.dsa)[i.difficulty] || 30;
+/* 45 → '45 min', 90 → '1 h 30 min', 120 → '2 h' */
+const fMin = n => n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + (n % 60) + ' min' : '');
 const moduleMinutes = m => m.items.reduce((s, i) => s + itemMinutes(i, m.track), 0);
 const planDays = (m, budget) => Math.max(1, Math.ceil(moduleMinutes(m) / Math.max(10, (budget || BUDGET_DEFAULT)[m.track] || 60)));
 const seedKey = (track, section, name) => [track, section || '', name].join('::').toLowerCase();
@@ -656,7 +658,10 @@ function TopicRow({
     "aria-expanded": isOpen
   }, m.name, /*#__PURE__*/React.createElement("span", {
     className: "mod-count num"
-  }, " (", done, "/", m.items.length, ")")), /*#__PURE__*/React.createElement("div", {
+  }, " (", done, "/", m.items.length, ")"), /*#__PURE__*/React.createElement("span", {
+    className: "mod-time num",
+    title: "Total estimated time for this topic, and how much is left"
+  }, fMin(moduleMinutes(m)), done > 0 && done < m.items.length ? ' · ' + fMin(m.items.filter(i => i.status !== 'done').reduce((s, i) => s + itemMinutes(i, m.track), 0)) + ' left' : '')), /*#__PURE__*/React.createElement("div", {
     className: "mod-dates"
   }, /*#__PURE__*/React.createElement("button", {
     className: "step",
@@ -689,6 +694,9 @@ function TopicRow({
     }, due < t ? 'was ' + fShort(due) : fShort(due)), i.difficulty && /*#__PURE__*/React.createElement("span", {
       className: 'diff ' + i.difficulty
     }, i.difficulty), /*#__PURE__*/React.createElement("span", {
+      className: "est num",
+      title: "Time to learn it the first time: study it, try it, take a note"
+    }, fMin(itemMinutes(i, m.track))), /*#__PURE__*/React.createElement("span", {
       className: "item-actions"
     }, /*#__PURE__*/React.createElement("button", {
       className: 'act rev-btn' + (i.rev ? ' on' : ''),
@@ -1151,7 +1159,9 @@ function BoardView({
       className: "card-sub"
     }, /*#__PURE__*/React.createElement("span", null, i.mod.track === 'dsa' ? 'DSA' : 'Interview prep'), i.difficulty && /*#__PURE__*/React.createElement("span", {
       className: 'diff ' + i.difficulty
-    }, i.difficulty)), /*#__PURE__*/React.createElement("div", {
+    }, i.difficulty), /*#__PURE__*/React.createElement("span", {
+      className: "est num"
+    }, fMin(itemMinutes(i, i.mod.track)))), /*#__PURE__*/React.createElement("div", {
       className: "card-foot"
     }, /*#__PURE__*/React.createElement("span", {
       className: "card-due num"
