@@ -3,8 +3,11 @@ course: prep
 module: git-and-workflow
 title: Git and workflow
 order: 117
+tagline: Short interview answers; the full Git course is in the Git tab
 ---
 === lesson: git-fundamentals-working-tree-staging-commits-head | Git fundamentals: working tree, staging, commits, HEAD
+> These are short interview-style answers. To actually understand Git (with diagrams and hands-on practice), take the **Git** course: the Git tab on the Learn home page, starting at [How to use this course](#/git/what-git-is/how-to-use-this-course/0).
+
 Git is a **distributed version control system**: every clone has the full history, and most operations are local. GitHub/GitLab host shared copies (remotes) and add pull requests, issues and CI.
 
 ## The three areas

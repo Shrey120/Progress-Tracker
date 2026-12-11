@@ -1,7 +1,8 @@
 # Prep Notebook
 
 Lessons with runnable exercises: Python for DSA first, then the interview-prep topics from the
-Prep Tracker. A static site with no build step at deploy time; Python runs in the browser with
+Prep Tracker, then a Git course from zero to advanced (`content/git/`, 20 modules, 52 lessons)
+with Mermaid history diagrams and hands-on "Try it" exercises in a practice repo. A static site with no build step at deploy time; Python runs in the browser with
 Pyodide inside a web worker.
 
 The **Patterns** page (`#/patterns`, data in `patterns.js`) trains problem recognition: a cheat
@@ -26,6 +27,15 @@ exercise:
 already pass. The file format is documented at the top of `build.py`. `content/courses.json`
 holds course descriptions and the planned interview-prep outline; written lessons replace their
 planned entries by id.
+
+## Diagrams, callouts and copy buttons
+
+- A ```` ```mermaid ```` block renders as a diagram (git graphs, flowcharts). Mermaid 11
+  (`vendor/mermaid/`, MIT) loads only when a slide has one, and redraws when you switch theme.
+- A blockquote starting **Danger zone** is shown in red, **In one sentence** in blue, and
+  **Try it** in green.
+- `bash`, `sh` and `text` code blocks get a **Copy** button. Keep `# comments` out of command
+  blocks: zsh pastes them as arguments.
 
 ## How exercises run
 

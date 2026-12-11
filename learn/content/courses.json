@@ -2308,5 +2308,19 @@
     "blurb": "Recognise and reason about it live"
    }
   ]
+ },
+ {
+  "id": "git",
+  "title": "Git from zero to advanced",
+  "short": "Git",
+  "blurb": "What Git really does underneath, then every command you use at work explained in terms of it: branches, remotes, merge, rebase, cherry-pick, recovery, and the Azure DevOps team workflow.",
+  "heroText": "Snapshots, pointers and graphs first, commands second. Every command comes with a before-and-after picture, what it changes, the usual mistake and how to undo it, plus a throwaway repo to try it in.",
+  "modules": [],
+  "levels": [
+   { "id": "Part 1: Foundations", "color": "green", "blurb": "What Git stores and how commits, the index and branches fit together" },
+   { "id": "Part 2: Branches and remotes", "color": "blue", "blurb": "origin, fetch, pull, push, and the upstream settings that decide where a push goes" },
+   { "id": "Part 3: Merge, rebase, cherry-pick", "color": "yellow", "blurb": "Combining and copying work, and resolving conflicts" },
+   { "id": "Part 4: Recovery and advanced", "color": "pink", "blurb": "Undoing mistakes, rewritten branches, detective work, internals and the team workflow" }
+  ]
  }
 ]

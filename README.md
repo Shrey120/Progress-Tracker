@@ -24,16 +24,19 @@ inside any topic.
 
 **Python for DSA** — 19 topics, 53 lessons, matching the Learn site, at the start of the DSA track.
 
-**Interview prep** — 3 sections, 26 topics, 402 items, grouped by how much they actually
+**Interview prep** — 3 sections, 30 topics, 446 items, grouped by how much they actually
 decide an interview outcome:
 
-- **High leverage** (10 topics, 169 items) — JavaScript core, TypeScript, React, Next.js
-  and rendering, SQL and Postgres, API design, auth and web security, testing,
-  behavioural and remote, job search and offers (resume, referrals, CTC, negotiation).
-- **Mid leverage** (12 topics, 193 items) — Node and backend, system design, caching,
+- **High leverage** (14 topics, 221 items) — JavaScript core, TypeScript, React, Next.js
+  and rendering, SQL and Postgres, API design, auth and web security, testing, the Git
+  course in four parts (Git 1: Foundations, Git 2: Branches and remotes, Git 3: Merge, rebase,
+  cherry-pick, Git 4: Recovery and advanced), behavioural and remote, job search and offers
+  (resume, referrals, CTC, negotiation).
+- **Mid leverage** (12 topics, 185 items) — Node and backend, system design, caching,
   performance, browser and networking, HTML and CSS, Docker/CI-CD/cloud, Git and
-  workflow, design and engineering practice, AI application layer, machine coding round,
-  low-level design.
+  workflow (branching strategy, PR review, commit messages, secrets, monorepos; the
+  rest moved into the Git course), design and engineering practice, AI application layer,
+  machine coding round, low-level design.
 - **Lower leverage** (4 topics, 40 items) — CS fundamentals, NoSQL, frontend system
   design, accessibility.
 
@@ -77,20 +80,30 @@ Every item carries an **estimate in minutes**, and every track has a **daily tim
 minutes divided by its track's daily minutes, rounded up. Change the budget with **Daily time** in
 the footer and every topic's length is recomputed; the footer also shows hours left per track.
 
-Where the estimates come from:
+Where the estimates come from: each item is judged on its own, not by an Easy/Medium/Hard
+bucket. The number is the time to learn it properly the first time: study the lesson or solve the
+problem, try the code, take a short note, and be able to say or write it again. Revision is tracked
+separately (the Revision tab). What drives each number:
 
-- **Python for DSA** (the first section of the DSA track): measured from the lessons on the Learn
-  site: reading time, runnable examples, and 10/15/20 minutes per practice exercise for
-  Beginner/Intermediate/Advanced topics.
-- **Striver A2Z**: 20 / 45 / 75 minutes for Easy / Medium / Hard (12 / 30 / 50 in "Learn the
-  basics"). That's for someone relearning DSA in Python, including watching the explanation for new
-  concepts.
-- **Interview prep**: 20 / 35 / 50 minutes for Easy / Medium / Hard: reading the lesson plus
-  practising the answer out loud until you can give it cold.
+- **Python for DSA**: the lesson's length, its runnable examples and how many practice exercises it
+  has (15 to 90 minutes; the DP lesson is the longest).
+- **Striver A2Z**: what the problem actually takes someone relearning DSA in Python, including a
+  first attempt and studying the optimal idea. Trivial ones (Linear Search, Pattern 1) are 10
+  minutes; standard ones 20 to 60; heavy ones get their real cost: Median of 2 sorted arrays and
+  LFU Cache 120, Word Ladder II 150. Repeats of a pattern you just learned (Painter's Partition
+  after Book Allocation) are short.
+- **Interview prep**: how deep the concept is and what practising it involves. A small fact
+  (optional chaining, `:has()`) is 10 to 15 minutes; core concepts 30 to 60; the event loop and
+  OAuth 75; a system design or machine coding exercise 60 to 120, because you have to actually do
+  it; behavioural stories 30 to 60 because you write your own; real tasks take what they take:
+  the resume 4 hours, the portfolio 5.
+- **Git course**: each lesson's reading plus its hands-on "Try it" in a practice repo (15 to 60
+  minutes; promoting with cherry-picks is the longest).
 
-Totals at the default budget: DSA track about 385 hours (Python 32 + A2Z 353), interview prep about
-223 hours (High leverage about 94). At 80 + 40 minutes a day the DSA track takes about 325 days and
-prep about 345: roughly 11 months for everything, with both tracks finishing at about the same time.
+Totals: DSA track about 341 hours (Python 36 + A2Z 305), interview prep about 282 hours (High
+leverage 139 including the Git course's 28, Mid 120, Lower 23). At the default 80 + 40 minutes a
+day the DSA track takes about 293 days and prep about 438. To finish both at the same time on 2
+hours a day, set **Daily time** to about 65 minutes DSA and 55 minutes prep (about 315 days).
 
 Inside a topic, items are spread across its days in proportion to their minutes, so a run of long
 items takes more calendar than a run of short ones. `-` and `+` still add or remove days by hand.
@@ -99,8 +112,10 @@ items takes more calendar than a run of short ones. `-` and `+` still add or rem
 
 The plan is saved in the browser. When the built-in plan changes (new items, the Python section,
 estimates), it carries a version number; on first load after an update, the saved plan is upgraded
-in place: matching topics keep their items, statuses, dates and extra days, items gain estimates,
-new built-in items and topics are added, and topics you imported yourself are kept.
+in place: matching topics keep their items, statuses, dates and extra days, items take the current
+built-in estimates, new built-in items and topics are added, and topics you imported yourself are
+kept. Items the plan retires (the Git basics now covered by the Git course) are removed only if you
+never touched them: no status, note, link, revision or pattern.
 
 ## Sync across browsers and laptops
 

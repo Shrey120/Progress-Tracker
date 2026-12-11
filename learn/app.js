@@ -82,10 +82,69 @@
       highlight(el, lang);
       if (lang === 'pyrun' || lang === 'jsrun' || lang === 'sqlrun') makeRunnable(el.parentElement, src, { pyrun: 'python', jsrun: 'js', sqlrun: 'sql' }[lang]);
       if (lang === 'htmlrun') makePreview(el.parentElement, src);
+      if (lang === 'mermaid') makeDiagram(el.parentElement, src);
+      else if (/^(bash|sh|shell|zsh|console|text)$/.test(lang)) addCopy(el.parentElement, src);
+    });
+    div.querySelectorAll('blockquote').forEach((q) => {      // "> **Danger zone** …" and "> **In one sentence:** …" get their own look
+      const t = (q.textContent || '').trim();
+      if (/^⚠?\s*Danger zone/i.test(t)) q.classList.add('danger');
+      else if (/^In one sentence/i.test(t)) q.classList.add('tldr');
+      else if (/^(Try it|Exercise)/i.test(t)) q.classList.add('try');
     });
     div.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
     return div;
   }
+
+  // ---------------- copy buttons + diagrams ----------------
+  function addCopy(pre, src) {
+    const b = document.createElement('button');
+    b.className = 'copy-btn'; b.type = 'button'; b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy these commands');
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(src); b.textContent = 'Copied'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(pre.querySelector('code')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    };
+    pre.classList.add('has-copy'); pre.appendChild(b);
+  }
+  let mermaidLoad = null, diagramSeq = 0;
+  const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : !matchMedia('(prefers-color-scheme: light)').matches; };
+  function loadMermaid() {
+    if (!mermaidLoad) mermaidLoad = new Promise((resolve, reject) => {
+      const sc = document.createElement('script'); sc.src = 'vendor/mermaid/mermaid.min.js';
+      sc.onload = () => resolve(window.mermaid); sc.onerror = () => { mermaidLoad = null; reject(new Error('Diagram library failed to load')); };
+      document.head.appendChild(sc);
+    });
+    return mermaidLoad;
+  }
+  async function drawDiagram(box) {
+    const src = box.dataset.src;
+    try {
+      const m = await loadMermaid();
+      const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim(), dark = isDark();
+      const branch = [v('--blue'), v('--green'), v('--violet'), v('--pink'), v('--yellow')];
+      const tv = { darkMode: dark, fontFamily: 'DM Sans, system-ui, sans-serif', fontSize: '14px', background: v('--code-bg'),
+        primaryColor: v('--bg-3'), primaryTextColor: v('--text'), primaryBorderColor: v('--line-2'), secondaryColor: v('--bg-2'), tertiaryColor: v('--bg-2'),
+        mainBkg: v('--bg-3'), nodeBorder: v('--line-2'), lineColor: v('--text-3'), textColor: v('--text'), edgeLabelBackground: v('--code-bg'), clusterBkg: v('--bg-2'),
+        commitLabelColor: v('--text-2'), commitLabelBackground: v('--bg-3'), tagLabelColor: v('--text'), tagLabelBackground: v('--bg-3'), tagLabelBorder: v('--yellow') };
+      for (let k = 0; k < 8; k++) { tv['git' + k] = branch[k % branch.length]; tv['gitBranchLabel' + k] = dark ? '#0E1020' : '#FFFFFF'; tv['gitInv' + k] = v('--bg-2'); }
+      m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: tv, fontFamily: tv.fontFamily,
+        gitGraph: { showCommitLabel: true, rotateCommitLabel: false }, flowchart: { htmlLabels: false } });
+      const { svg } = await m.render('mmd-' + (++diagramSeq), src);
+      box.innerHTML = svg; box.classList.remove('loading');
+    } catch (e) {
+      box.classList.remove('loading'); box.innerHTML = '';
+      const pre = document.createElement('pre'); pre.textContent = src; box.appendChild(pre);
+    }
+  }
+  function makeDiagram(pre, src) {
+    const box = document.createElement('div');
+    box.className = 'diagram loading'; box.dataset.src = src; box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Diagram');
+    box.textContent = 'Drawing the diagram…';
+    pre.replaceWith(box);
+    setTimeout(() => drawDiagram(box), 0);
+  }
+  new MutationObserver(() => document.querySelectorAll('.diagram[data-src]').forEach(drawDiagram))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // ---------------- runners ----------------
   let pyWorker = null, pyReady = null, seq = 0; const pending = new Map();
@@ -301,7 +360,7 @@
     const last = state.last && byKey[state.last];
     const all = lessons;
     let h = `<section class="hero">
-      <h1>Learn <span class="py">${track.id === 'python' ? 'Python' : 'interviews'}</span>,<br>one slide at a time.</h1>
+      <h1>Learn <span class="py">${track.id === 'python' ? 'Python' : track.id === 'git' ? 'Git' : 'interviews'}</span>,<br>one slide at a time.</h1>
       <p>${esc(track.heroText || track.blurb || '')}</p>
       <div class="hero-actions">
         ${last ? `<a class="btn" href="#/${last.key}">Continue: ${esc(last.title)}</a>` : `<a class="btn" href="#/t/${track.modules[0].key}">Start with ${esc(track.modules[0].title)}</a>`}
