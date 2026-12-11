@@ -28,6 +28,11 @@ already pass. The file format is documented at the top of `build.py`. `content/c
 holds course descriptions and the planned interview-prep outline; written lessons replace their
 planned entries by id.
 
+## Deploying changes
+
+`index.html` loads `styles.css`, `content.js`, `app.js` and `patterns.js` with a `?v=` date.
+Bump it when you change any of them, so browsers fetch the new files instead of a cached copy.
+
 ## Diagrams, callouts and copy buttons
 
 - A ```` ```mermaid ```` block renders as a diagram (git graphs, flowcharts). Mermaid 11
