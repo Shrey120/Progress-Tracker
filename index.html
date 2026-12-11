@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
 <script>try { const t = localStorage.getItem('prep-notebook.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="tracker.css?v=20261211b">
+<link rel="stylesheet" href="tracker.css?v=20261211c">
 </head>
 <body>
 <div id="root"></div>
@@ -816,6 +816,8 @@ function ModuleView(props) {
       total
     } = tally(sec.mods);
     const pct = total ? Math.round(done / total * 100) : 0;
+    const secMin = sec.mods.reduce((a, m) => a + moduleMinutes(m), 0);
+    const secLeft = sec.mods.reduce((a, m) => a + m.items.filter(i => i.status !== 'done').reduce((b, i) => b + itemMinutes(i, m.track), 0), 0);
     const isOpen = searching || !!openSec[sec.key];
     return /*#__PURE__*/React.createElement("div", {
       key: sec.key,
@@ -847,6 +849,9 @@ function ModuleView(props) {
     })), /*#__PURE__*/React.createElement("span", {
       className: "num"
     }, done, " / ", total), /*#__PURE__*/React.createElement("span", {
+      className: "sec-time num",
+      title: "Total estimated time for this section, and how much is left"
+    }, fMin(secMin), done > 0 && done < total ? ' · ' + fMin(secLeft) + ' left' : ''), /*#__PURE__*/React.createElement("span", {
       className: 'caret' + (isOpen ? ' up' : '')
     }, "▼"))), isOpen && /*#__PURE__*/React.createElement("div", {
       className: "sec-body"
