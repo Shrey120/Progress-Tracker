@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
 <script>try { const t = localStorage.getItem('prep-notebook.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="tracker.css?v=20261211c">
+<link rel="stylesheet" href="tracker.css?v=20261211f">
 </head>
 <body>
 <div id="root"></div>
@@ -435,6 +435,20 @@ const tally = mods => {
   };
 };
 
+/* minutes done / total, overall and by difficulty, for the Progress tab */
+const minTally = mods => {
+  const z = () => ({ done: 0, total: 0 });
+  const out = { all: z(), Easy: z(), Medium: z(), Hard: z(), None: z() };
+  mods.forEach(m => m.items.forEach(i => {
+    const n = itemMinutes(i, m.track), k = out[i.difficulty] ? i.difficulty : 'None';
+    out.all.total += n; out[k].total += n;
+    if (i.status === 'done') { out.all.done += n; out[k].done += n; }
+  }));
+  return out;
+};
+/* hours, short: 0.8, 3.5, 12, 341 */
+const hrs = n => { const h = n / 60; return h < 10 ? String(Math.round(h * 10) / 10) : String(Math.round(h)); };
+
 /* ---------- import parser: ## section, # topic, problem | difficulty ---------- */
 function parseImport(text, track) {
   const mods = [];
@@ -690,8 +704,9 @@ function TopicRow({
       onClick: () => cycle(m.id, i.id),
       "aria-label": 'Mark ' + i.title
     }, i.status === 'done' ? '✓' : ''), /*#__PURE__*/lcTitle(i, m, 'item-title'), i.status !== 'done' && /*#__PURE__*/React.createElement("span", {
-      className: "item-due num"
-    }, due < t ? 'was ' + fShort(due) : fShort(due)), i.difficulty && /*#__PURE__*/React.createElement("span", {
+      className: 'item-due num' + (due < t ? ' due-late' : due === t ? ' due-today' : ''),
+      title: due < t ? 'Overdue' : due === t ? 'Due today' : 'Scheduled'
+    }, due < t ? 'Due on ' + fShort(due) : due === t ? 'Today · ' + fShort(due) : fShort(due)), i.difficulty && /*#__PURE__*/React.createElement("span", {
       className: 'diff ' + i.difficulty
     }, i.difficulty), /*#__PURE__*/React.createElement("span", {
       className: "est num",
@@ -925,8 +940,11 @@ function Bar({
   label,
   color,
   done,
-  total
+  total,
+  fmt,
+  note
 }) {
+  const f = fmt || (x => x);
   const pct = total ? Math.round(done / total * 100) : 0;
   return /*#__PURE__*/React.createElement("div", {
     className: "bar-row"
@@ -949,7 +967,7 @@ function Bar({
       color: 'var(--text)',
       fontWeight: 600
     }
-  }, done), " / ", total)), /*#__PURE__*/React.createElement("div", {
+  }, f(done)), " / ", f(total), note ? ' · ' + note : '')), /*#__PURE__*/React.createElement("div", {
     className: "bar-track"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bar-fill",
@@ -989,6 +1007,10 @@ function ProgressView({
     };
   }).filter(t => t.total > 0);
   const sections = groupSections(modules);
+  const mins = minTally(modules);
+  const minSegments = [['Easy', 'var(--easy)'], ['Medium', 'var(--med)'], ['Hard', 'var(--hard)'], ['None', 'var(--plain)']]
+    .map(([k, color]) => ({ label: k === 'None' ? 'No difficulty' : k, color, ...mins[k] })).filter(x => x.total > 0);
+  const minTracks = ['dsa', 'prep'].map(tr => ({ label: tr === 'dsa' ? 'DSA track' : 'Interview prep track', color: tr === 'dsa' ? 'var(--dsa)' : 'var(--prep)', ...minTally(modules.filter(m => m.track === tr)).all })).filter(x => x.total > 0);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "prog-top"
   }, /*#__PURE__*/React.createElement(Donut, {
@@ -1038,7 +1060,33 @@ function ProgressView({
     className: "v num"
   }, stats.eta), /*#__PURE__*/React.createElement("div", {
     className: "k"
-  }, "Days left at this pace"))), byTrack.length > 1 && /*#__PURE__*/React.createElement("div", {
+  }, "Days left at this pace"))), /*#__PURE__*/React.createElement("div", {
+    className: "prog-top hours-panel",
+    style: {
+      gridTemplateColumns: '1fr',
+      padding: '20px 24px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "hours-head"
+  }, /*#__PURE__*/React.createElement("h3", null, "Time"), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", {
+    className: "num"
+  }, hrs(mins.all.done), " h"), " done of ", /*#__PURE__*/React.createElement("span", {
+    className: "num"
+  }, hrs(mins.all.total), " h"), " \u00b7 ", /*#__PURE__*/React.createElement("b", {
+    className: "num"
+  }, hrs(mins.all.total - mins.all.done), " h"), " left")), /*#__PURE__*/React.createElement("div", {
+    className: "bars"
+  }, minSegments.map(s => /*#__PURE__*/React.createElement(Bar, {
+    key: s.label,
+    ...s,
+    fmt: x => hrs(x) + ' h',
+    note: hrs(s.total - s.done) + ' h left'
+  })), minTracks.map(s => /*#__PURE__*/React.createElement(Bar, {
+    key: s.label,
+    ...s,
+    fmt: x => hrs(x) + ' h',
+    note: hrs(s.total - s.done) + ' h left'
+  })))), byTrack.length > 1 && /*#__PURE__*/React.createElement("div", {
     className: "prog-top",
     style: {
       gridTemplateColumns: '1fr',
@@ -1055,6 +1103,7 @@ function ProgressView({
       total
     } = tally(sec.mods);
     const pct = total ? Math.round(done / total * 100) : 0;
+    const secMin = minTally(sec.mods);
     return /*#__PURE__*/React.createElement("div", {
       key: sec.key,
       className: "topic-list"
@@ -1076,8 +1125,21 @@ function ProgressView({
         fontWeight: 400,
         fontSize: 13
       }
-    }, done, " / ", total, " · ", pct, "%")), sec.mods.map(m => {
+    }, done, " / ", total, " · ", pct, "%", " · ", hrs(secMin.all.done), " / ", hrs(secMin.all.total), " h")), /*#__PURE__*/React.createElement("div", {
+      className: "sec-hours"
+    }, ['Easy', 'Medium', 'Hard', 'None'].filter(k => secMin[k].total > 0).map(k => /*#__PURE__*/React.createElement("span", {
+      key: k,
+      className: "sh"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "dot",
+      style: {
+        background: k === 'Easy' ? 'var(--easy)' : k === 'Medium' ? 'var(--med)' : k === 'Hard' ? 'var(--hard)' : 'var(--plain)'
+      }
+    }), k === 'None' ? 'No difficulty' : k, " ", /*#__PURE__*/React.createElement("b", {
+      className: "num"
+    }, hrs(secMin[k].done)), " / ", hrs(secMin[k].total), " h"))), sec.mods.map(m => {
       const d = m.items.filter(i => i.status === 'done').length;
+      const mm = minTally([m]).all;
       const p = m.items.length ? Math.round(d / m.items.length * 100) : 0;
       return /*#__PURE__*/React.createElement("div", {
         key: m.id,
@@ -1096,7 +1158,10 @@ function ProgressView({
         }
       })), /*#__PURE__*/React.createElement("span", {
         className: "topic-n num"
-      }, d, "/", m.items.length));
+      }, d, "/", m.items.length), /*#__PURE__*/React.createElement("span", {
+        className: "topic-t num",
+        title: "Hours done / total for this topic"
+      }, hrs(mm.done), " / ", hrs(mm.total), " h"));
     }));
   }));
 }
@@ -1170,7 +1235,7 @@ function BoardView({
       className: "card-foot"
     }, /*#__PURE__*/React.createElement("span", {
       className: "card-due num"
-    }, k === 'backlog' ? 'Was due — ' : 'Due — ', fShort(i.due)), /*#__PURE__*/React.createElement("button", {
+    }, k === 'backlog' ? 'Due on ' : 'Due — ', fShort(i.due)), /*#__PURE__*/React.createElement("button", {
       className: 'pill ' + k,
       onClick: () => setStatus(i.mod.id, i.id, k === 'done' ? 'backlog' : 'done')
     }, k === 'done' ? 'Reopen' : 'Mark done')))), list.length > limit && /*#__PURE__*/React.createElement("button", {

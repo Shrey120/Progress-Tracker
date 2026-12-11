@@ -183,6 +183,10 @@
   .lc-tag.prem{color:var(--yellow);background:var(--yellow-soft)}
   .lc-tag.concept{color:var(--violet);background:var(--violet-soft)}
   .item-due{font-size:12px;color:var(--text-3);flex:none}
+  .item-due.due-today{color:#fff;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--green-soft);box-shadow:0 0 0 1px var(--green),0 0 12px var(--green-soft);text-shadow:0 0 8px rgba(255,255,255,.55)}
+  :root[data-theme="light"] .item-due.due-today{color:var(--text);text-shadow:none}
+  @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .item-due.due-today{color:var(--text);text-shadow:none}}
+  .item-due.due-late{color:var(--red);font-weight:700}
   .diff{font-size:12px;padding:1px 9px;border-radius:99px;flex:none;font-weight:700}
   .diff.Easy{background:var(--green-soft);color:var(--green)}
   .diff.Medium{background:var(--yellow-soft);color:var(--yellow)}
@@ -274,6 +278,11 @@
   .topic-name{flex:1;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2)}
   .topic-bar{width:150px;height:8px;border-radius:99px;background:var(--bg-3);overflow:hidden;flex:none}
   .topic-n{width:62px;text-align:right;font-size:13px;color:var(--text-3);flex:none}
+  .topic-t{width:92px;text-align:right;font-size:13px;color:var(--text-3);flex:none;white-space:nowrap}
+  .sec-hours{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--text-3)}
+  .sec-hours .sh{display:inline-flex;align-items:center;gap:6px;white-space:nowrap} .sec-hours b{color:var(--text);font-weight:600}
+  .hours-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .hours-head h3{margin:0;font:700 18px var(--display)} .hours-head p{margin:0;color:var(--text-2);font-size:14px} .hours-head b{color:var(--text)}
 
   /* kanban + revision columns */
   .kan{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
@@ -364,5 +373,7 @@
   @media (max-width:560px){
     .cell{min-height:60px;padding:5px} .tag,.cnt{display:none}
     .topic-bar{width:80px} .item-due{display:none}
+    .topic-row{flex-wrap:wrap;row-gap:6px} .topic-name{flex-basis:100%;white-space:normal} .topic-row .topic-bar{flex:1;width:auto}
+    .item-due.due-today,.item-due.due-late{display:inline-block;margin-left:30px} .item-due.due-today + .diff,.item-due.due-late + .diff{margin-left:0}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

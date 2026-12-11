@@ -105,6 +105,14 @@ leverage 139 including the Git course's 28, Mid 120, Lower 23). At the default 8
 day the DSA track takes about 293 days and prep about 438. To finish both at the same time on 2
 hours a day, set **Daily time** to about 65 minutes DSA and 55 minutes prep (about 315 days).
 
+Times are shown at every level: each item, each topic header and each section header (with
+what's left once you've started). The Progress tab has a **Time** panel (hours done, total and left
+overall, by Easy/Medium/Hard and by track), and each section there shows its hours by difficulty and
+each topic its hours done / total.
+
+Item dates are coloured: overdue ones in red as "Due on <date>", today's in a glowing green-edged
+pill ("Today · <date>"), future ones in grey.
+
 Inside a topic, items are spread across its days in proportion to their minutes, so a run of long
 items takes more calendar than a run of short ones. `-` and `+` still add or remove days by hand.
 
